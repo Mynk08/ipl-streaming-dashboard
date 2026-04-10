@@ -1,0 +1,553 @@
+
+<h2 class="sr-only">IPL Streaming War Room Dashboard — a JioHotstar executive simulation tool with 5 pages covering live match command center, revenue engine, user behavior intelligence, match impact analysis, and what-if simulator with crash predictor.</h2>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0d0f14;--bg2:#161920;--bg3:#1e2130;--bg4:#252840;
+--blue:#3b82f6;--blue2:#1d4ed8;--blue-faint:#1e293b;
+--orange:#f97316;--orange-faint:#2a1a0e;
+--green:#22c55e;--green-faint:#0f2a1a;
+--red:#ef4444;--red-faint:#2a0f0f;
+--yellow:#eab308;--yellow-faint:#2a200a;
+--purple:#a855f7;--purple-faint:#1e1030;
+--text:#e2e8f0;--muted:#64748b;--muted2:#94a3b8;
+--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+--r:10px;--font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;padding:0}
+.shell{width:100%;min-height:600px}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{background:var(--orange);color:#fff;font-family:var(--mono);font-weight:600;font-size:12px;padding:4px 10px;border-radius:6px;letter-spacing:.05em}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.live-label{font-size:11px;color:var(--green);font-weight:500;font-family:var(--mono)}
+.match-info{font-size:12px;color:var(--muted2);font-family:var(--mono)}
+.score-badge{background:var(--bg3);border:1px solid var(--border2);padding:4px 12px;border-radius:6px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--orange)}
+.nav{display:flex;gap:2px;background:var(--bg2);padding:8px 16px;border-bottom:1px solid var(--border);overflow-x:auto}
+.nav-btn{font-family:var(--font);font-size:11px;font-weight:500;padding:6px 14px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s}
+.nav-btn.active{background:var(--bg3);border-color:var(--border2);color:var(--text)}
+.page{padding:14px 16px;display:none}
+.page.active{display:block}
+.krow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+.klabel{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.kval{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--text);line-height:1.1}
+.kdelta{font-size:10px;margin-top:3px;font-weight:500}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--yellow)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.ptitle{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;font-weight:500}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-label{font-size:11px;color:var(--muted2);width:70px;flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:12px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.bar-val{font-family:var(--mono);font-size:10px;color:var(--text);width:38px;text-align:right;flex-shrink:0}
+.over-grid{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-top:6px}
+.over-cell{height:28px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:var(--mono);font-weight:600;cursor:pointer;transition:opacity .1s;color:#fff}
+.over-cell:hover{opacity:.8}
+.device-row{display:flex;gap:6px;margin-top:8px}
+.device-chip{flex:1;background:var(--bg3);border-radius:6px;padding:8px;text-align:center;border:1px solid var(--border)}
+.device-pct{font-family:var(--mono);font-size:16px;font-weight:600}
+.device-name{font-size:10px;color:var(--muted);margin-top:2px}
+.quality-bar{margin-bottom:6px}
+.q-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.q-label{font-size:10px;color:var(--muted2);width:40px;flex-shrink:0}
+.q-track{flex:1;height:8px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.q-fill{height:100%;border-radius:2px}
+.q-val{font-family:var(--mono);font-size:10px;color:var(--muted2);width:28px;text-align:right}
+.ticker{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-family:var(--mono);font-size:10px;color:var(--green);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ticker-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.seg-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:500;margin-right:4px;margin-bottom:4px}
+.whatif-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.whatif-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:14px}
+.scenario-btn{display:block;width:100%;font-family:var(--font);font-size:11px;font-weight:500;padding:8px 12px;border-radius:6px;border:1px solid var(--border2);background:var(--bg4);color:var(--text);cursor:pointer;text-align:left;margin-bottom:6px;transition:all .15s}
+.scenario-btn:hover{background:var(--blue-faint);border-color:var(--blue)}
+.scenario-btn.triggered{background:var(--orange-faint);border-color:var(--orange);color:var(--orange)}
+.crash-meter{margin-top:8px}
+.crash-track{width:100%;height:18px;background:var(--bg3);border-radius:4px;overflow:hidden;position:relative;margin-bottom:6px}
+.crash-fill{height:100%;border-radius:4px;transition:width .8s ease}
+.crash-pct{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10px;font-weight:600;color:#fff}
+.server-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.server-node{height:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-family:var(--mono);font-weight:600;transition:background .5s}
+.player-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)}
+.player-row:last-child{border-bottom:none}
+.player-name{font-size:12px;font-weight:500}
+.player-team{font-size:10px;color:var(--muted)}
+.impact-bar{width:80px;height:8px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.impact-fill{height:100%;border-radius:2px;background:var(--orange)}
+.impact-val{font-family:var(--mono);font-size:11px;color:var(--orange)}
+.match-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.match-row:last-child{border-bottom:none}
+.match-teams{font-size:12px;font-weight:500;flex:1}
+.match-date{font-size:10px;color:var(--muted)}
+.traffic-badge{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600}
+.engagement-pill{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slider-row label{font-size:11px;color:var(--muted2);width:110px;flex-shrink:0}
+.slider-row input[type=range]{flex:1}
+.slider-row .slval{font-family:var(--mono);font-size:11px;font-weight:600;width:50px;text-align:right;color:var(--text)}
+@media(max-width:600px){.krow{grid-template-columns:repeat(2,1fr)}.row2,.row3{grid-template-columns:1fr}.over-grid{grid-template-columns:repeat(10,1fr)}}
+</style>
+
+<div class="shell">
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-badge">JioHotstar</span>
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--text)">IPL Streaming War Room</div>
+      <div style="font-size:10px;color:var(--muted)">Executive Command Center · Season 2025</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="score-badge">MI 187/4 (18.2) vs RCB</span>
+    <div style="display:flex;align-items:center;gap:5px">
+      <div class="live-dot"></div>
+      <span class="live-label">LIVE</span>
+    </div>
+    <span class="match-info" id="clock">19:32:41 IST</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('p1',this)">Live Command Center</button>
+  <button class="nav-btn" onclick="showPage('p2',this)">Revenue Engine</button>
+  <button class="nav-btn" onclick="showPage('p3',this)">User Behavior</button>
+  <button class="nav-btn" onclick="showPage('p4',this)">Match Impact</button>
+  <button class="nav-btn" onclick="showPage('p5',this)">What-If Simulator</button>
+</div>
+
+<div id="p1" class="page active">
+  <div class="ticker"><div class="ticker-dot"></div><span id="ticker-text">Powerplay over 19 — viewer spike +12% in last 60s · Mumbai leads 187/4 · Bumrah to bowl death overs</span></div>
+  <div class="krow">
+    <div class="kcard"><div class="klabel">Concurrent viewers</div><div class="kval" id="cv-val">4.82Cr</div><div class="kdelta up" id="cv-delta">▲ +3.2% in 60s</div></div>
+    <div class="kcard"><div class="klabel">Buffering rate</div><div class="kval warn" id="buf-val">2.4%</div><div class="kdelta warn">⚠ Near threshold</div></div>
+    <div class="kcard"><div class="klabel">CDN load</div><div class="kval" id="cdn-val">73%</div><div class="kdelta warn">▲ Rising</div></div>
+    <div class="kcard"><div class="klabel">Avg bitrate</div><div class="kval up">4.2 Mbps</div><div class="kdelta up">HD+ stable</div></div>
+  </div>
+
+  <div class="row2">
+    <div class="panel">
+      <div class="ptitle">Region-wise streaming load</div>
+      <div id="region-bars"></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Stream quality distribution</div>
+      <div class="q-row"><div class="q-label" style="font-size:10px;color:var(--muted2);width:50px">4K/HDR</div><div class="q-track"><div class="q-fill" style="width:18%;background:#a855f7"></div></div><div class="q-val">18%</div></div>
+      <div class="q-row"><div class="q-label" style="font-size:10px;color:var(--muted2);width:50px">1080p</div><div class="q-track"><div class="q-fill" style="width:35%;background:#3b82f6"></div></div><div class="q-val">35%</div></div>
+      <div class="q-row"><div class="q-label" style="font-size:10px;color:var(--muted2);width:50px">720p</div><div class="q-track"><div class="q-fill" style="width:28%;background:#22c55e"></div></div><div class="q-val">28%</div></div>
+      <div class="q-row"><div class="q-label" style="font-size:10px;color:var(--muted2);width:50px">480p</div><div class="q-track"><div class="q-fill" style="width:12%;background:#eab308"></div></div><div class="q-val">12%</div></div>
+      <div class="q-row"><div class="q-label" style="font-size:10px;color:var(--muted2);width:50px">360p</div><div class="q-track"><div class="q-fill" style="width:7%;background:#ef4444"></div></div><div class="q-val">7%</div></div>
+      <div style="margin-top:12px">
+        <div class="ptitle">Device split</div>
+        <div class="device-row">
+          <div class="device-chip"><div class="device-pct" style="color:#3b82f6">67%</div><div class="device-name">Mobile</div></div>
+          <div class="device-chip"><div class="device-pct" style="color:#a855f7">18%</div><div class="device-name">Smart TV</div></div>
+          <div class="device-chip"><div class="device-pct" style="color:#22c55e">11%</div><div class="device-name">Web</div></div>
+          <div class="device-chip"><div class="device-pct" style="color:#f97316">4%</div><div class="device-name">Tablet</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">Viewers per over — live heatmap (current innings)</div>
+    <div class="over-grid" id="over-heatmap"></div>
+    <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">
+      <span style="font-size:10px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;background:#1d4ed8;border-radius:2px;margin-right:3px"></span>Low</span>
+      <span style="font-size:10px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;margin-right:3px"></span>Medium</span>
+      <span style="font-size:10px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;background:#f97316;border-radius:2px;margin-right:3px"></span>High</span>
+      <span style="font-size:10px;color:var(--muted)"><span style="display:inline-block;width:10px;height:10px;background:#ef4444;border-radius:2px;margin-right:3px"></span>Peak</span>
+      <span style="font-size:10px;color:var(--muted2);margin-left:8px">P=Powerplay · D=Death · W=Wicket over</span>
+    </div>
+  </div>
+</div>
+
+<div id="p2" class="page">
+  <div class="krow">
+    <div class="kcard"><div class="klabel">Total ad revenue</div><div class="kval" style="color:var(--green)">₹8.4Cr</div><div class="kdelta up">▲ This match</div></div>
+    <div class="kcard"><div class="klabel">Revenue per over</div><div class="kval" style="color:var(--orange)">₹42L</div><div class="kdelta up">▲ Peak: ₹78L</div></div>
+    <div class="kcard"><div class="klabel">New subscriptions</div><div class="kval">14,820</div><div class="kdelta up">▲ +2,100 last hr</div></div>
+    <div class="kcard"><div class="klabel">CPM rate</div><div class="kval">₹380</div><div class="kdelta warn">⚠ Pressure slots</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:10px">
+    <div class="ptitle">Ad revenue per over (₹ Lakhs)</div>
+    <div style="position:relative;height:180px"><canvas id="adRevChart" role="img" aria-label="Bar chart showing ad revenue per over across all 20 overs, with powerplay and death overs showing highest revenue">Ad revenue highest in overs 1-6 and 16-20.</canvas></div>
+    <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;font-size:11px;color:var(--muted2)">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#f97316;border-radius:2px;margin-right:3px"></span>Powerplay (Ov 1–6)</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;margin-right:3px"></span>Middle (Ov 7–15)</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#ef4444;border-radius:2px;margin-right:3px"></span>Death (Ov 16–20)</span>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="panel">
+      <div class="ptitle">Subscription spikes — match timeline</div>
+      <div style="position:relative;height:140px"><canvas id="subChart" role="img" aria-label="Line chart showing subscription spikes during match, peaks at toss and start of match">Subscription spikes at match start and during powerplay.</canvas></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Ad slot premium index</div>
+      <div class="bar-row"><div class="bar-label">Powerplay</div><div class="bar-track"><div class="bar-fill" style="width:95%;background:#f97316"></div></div><div class="bar-val">9.5x</div></div>
+      <div class="bar-row"><div class="bar-label">Death ov.</div><div class="bar-track"><div class="bar-fill" style="width:88%;background:#ef4444"></div></div><div class="bar-val">8.8x</div></div>
+      <div class="bar-row"><div class="bar-label">Super over</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#eab308"></div></div><div class="bar-val">12x</div></div>
+      <div class="bar-row"><div class="bar-label">Wicket</div><div class="bar-track"><div class="bar-fill" style="width:72%;background:#a855f7"></div></div><div class="bar-val">7.2x</div></div>
+      <div class="bar-row"><div class="bar-label">Mid-over</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:#64748b"></div></div><div class="bar-val">3.0x</div></div>
+      <div style="margin-top:8px;padding:8px;background:var(--green-faint);border-radius:6px;border:1px solid rgba(34,197,94,.2)">
+        <div style="font-size:10px;color:var(--green);font-weight:500">DAX Insight</div>
+        <div style="font-size:11px;color:var(--muted2);margin-top:2px">Super Over slots generate 12x baseline CPM. MI vs CSK generates 2.3x more ad revenue vs avg match.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="p3" class="page">
+  <div class="krow">
+    <div class="kcard"><div class="klabel">Session duration</div><div class="kval">38.4 min</div><div class="kdelta up">▲ Above avg</div></div>
+    <div class="kcard"><div class="klabel">Drop-off rate</div><div class="kval warn">18.2%</div><div class="kdelta warn">After ov 12</div></div>
+    <div class="kcard"><div class="klabel">Highlights views</div><div class="kval">2.1Cr</div><div class="kdelta up">▲ +40% post-match</div></div>
+    <div class="kcard"><div class="klabel">Re-watch rate</div><div class="kval">11.3%</div><div class="kdelta up">▲ Wicket replays</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:10px">
+    <div class="ptitle">User drop-off rate by over (% of viewers who left)</div>
+    <div style="position:relative;height:180px"><canvas id="dropChart" role="img" aria-label="Line chart showing viewer drop-off rate per over, spikes visible after wickets and in middle overs">Drop-off rate spikes after wickets and in middle overs.</canvas></div>
+  </div>
+
+  <div class="row2">
+    <div class="panel">
+      <div class="ptitle">Wicket event impact on viewership</div>
+      <div id="wicket-impacts"></div>
+      <div style="margin-top:10px;padding:8px;background:var(--orange-faint);border-radius:6px;border:1px solid rgba(249,115,22,.2)">
+        <div style="font-size:10px;color:var(--orange);font-weight:500">Behavioral Pattern (DAX)</div>
+        <div style="font-size:11px;color:var(--muted2);margin-top:2px">"User leaves after home team wicket" — 6.2% session drop within 90s. Recovery takes ~3 overs.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Content consumption funnel</div>
+      <div style="margin-top:4px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:12px">Live match viewers</div>
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:140px;height:12px;background:var(--blue);border-radius:3px"></div><div style="font-family:var(--mono);font-size:11px">4.82Cr</div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:12px">Highlights viewers</div>
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:100px;height:12px;background:#3b82f6;border-radius:3px"></div><div style="font-family:var(--mono);font-size:11px">2.1Cr</div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:12px">Re-watch sessions</div>
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:58px;height:12px;background:#60a5fa;border-radius:3px"></div><div style="font-family:var(--mono);font-size:11px">54L</div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:12px">Clip shares</div>
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:34px;height:12px;background:#93c5fd;border-radius:3px"></div><div style="font-family:var(--mono);font-size:11px">32L</div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:12px">Social shares</div>
+          <div style="display:flex;align-items:center;gap:6px"><div style="width:18px;height:12px;background:#bfdbfe;border-radius:3px"></div><div style="font-family:var(--mono);font-size:11px">17L</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="p4" class="page">
+  <div class="krow">
+    <div class="kcard"><div class="klabel">Peak match traffic</div><div class="kval" style="color:var(--orange)">MI vs CSK</div><div class="kdelta up">▲ 5.8Cr peak</div></div>
+    <div class="kcard"><div class="klabel">Virat factor</div><div class="kval up">+28%</div><div class="kdelta up">Viewers when batting</div></div>
+    <div class="kcard"><div class="klabel">Close match lift</div><div class="kval">+41%</div><div class="kdelta up">vs one-sided</div></div>
+    <div class="kcard"><div class="klabel">Playoff mult.</div><div class="kval" style="color:var(--red)">3.2x</div><div class="kdelta up">vs league avg</div></div>
+  </div>
+
+  <div class="row2" style="margin-bottom:10px">
+    <div class="panel">
+      <div class="ptitle">Top matches by peak concurrency</div>
+      <div id="match-table"></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Star player traffic impact</div>
+      <div id="player-table"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">Match type engagement comparison</div>
+    <div style="position:relative;height:160px"><canvas id="matchTypeChart" role="img" aria-label="Bar chart comparing viewer engagement across match types: close finish, one-sided, rain interrupted, and super over">Close finish and super over matches have highest engagement.</canvas></div>
+  </div>
+</div>
+
+<div id="p5" class="page">
+  <div class="row2" style="margin-bottom:10px">
+    <div class="panel">
+      <div class="ptitle">What-if scenario simulator</div>
+      <button class="scenario-btn" id="btn-superover" onclick="triggerScenario('superover')">Super over triggered</button>
+      <button class="scenario-btn" id="btn-rain" onclick="triggerScenario('rain')">Rain delay (D/L method)</button>
+      <button class="scenario-btn" id="btn-virat" onclick="triggerScenario('virat')">Virat Kohli comes to bat</button>
+      <button class="scenario-btn" id="btn-dhoni" onclick="triggerScenario('dhoni')">Dhoni walks in (last 5 ov)</button>
+      <button class="scenario-btn" id="btn-close" onclick="triggerScenario('close')">Match tied — last ball</button>
+      <button class="scenario-btn" id="btn-reset" onclick="triggerScenario('reset')">Reset to baseline</button>
+      <div id="scenario-result" style="margin-top:10px;padding:10px;background:var(--bg3);border-radius:6px;border:1px solid var(--border2);font-size:11px;color:var(--muted2);line-height:1.6;min-height:60px"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">Live controls — match simulator</div>
+      <div class="slider-row">
+        <label>Concurrent viewers</label>
+        <input type="range" min="1" max="600" step="1" value="482" id="sl-viewers" oninput="updateSim()">
+        <span class="slval" id="sl-viewers-out">4.82Cr</span>
+      </div>
+      <div class="slider-row">
+        <label>Current over</label>
+        <input type="range" min="1" max="20" step="1" value="19" id="sl-over" oninput="updateSim()">
+        <span class="slval" id="sl-over-out">19</span>
+      </div>
+      <div class="slider-row">
+        <label>Match tension</label>
+        <input type="range" min="1" max="10" step="1" value="8" id="sl-tension" oninput="updateSim()">
+        <span class="slval" id="sl-tension-out">8/10</span>
+      </div>
+      <div id="sim-output" style="margin-top:10px;background:var(--bg3);border-radius:6px;padding:10px;border:1px solid var(--border)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><div style="font-size:10px;color:var(--muted)">Predicted peak</div><div style="font-family:var(--mono);font-size:14px;font-weight:600;color:var(--orange)" id="pred-peak">5.1Cr</div></div>
+          <div><div style="font-size:10px;color:var(--muted)">Ad revenue/over</div><div style="font-family:var(--mono);font-size:14px;font-weight:600;color:var(--green)" id="pred-rev">₹58L</div></div>
+          <div><div style="font-size:10px;color:var(--muted)">CDN load</div><div style="font-family:var(--mono);font-size:14px;font-weight:600" id="pred-cdn">79%</div></div>
+          <div><div style="font-size:10px;color:var(--muted)">Crash risk</div><div style="font-family:var(--mono);font-size:14px;font-weight:600;color:var(--yellow)" id="pred-risk">Medium</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ptitle">Peak crash predictor — server load forecast</div>
+    <div style="margin-bottom:8px">
+      <div style="font-size:11px;color:var(--muted2);margin-bottom:6px">Current server utilization by cluster</div>
+      <div class="server-grid" id="server-grid"></div>
+    </div>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-size:11px;color:var(--muted2)">Aggregate CDN capacity</div>
+        <div style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--yellow)" id="cdn-pct-label">73%</div>
+      </div>
+      <div class="crash-track"><div class="crash-fill" id="cdn-meter" style="width:73%;background:#eab308"><span class="crash-pct">73%</span></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;margin-top:8px">
+        <div style="font-size:11px;color:var(--muted2)">Crash probability (next 5 min)</div>
+        <div style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--yellow)" id="crash-prob-label">18%</div>
+      </div>
+      <div class="crash-track"><div class="crash-fill" id="crash-meter" style="width:18%;background:#eab308"><span class="crash-pct">18%</span></div></div>
+      <div style="margin-top:10px;padding:8px;background:var(--blue-faint);border-radius:6px;border:1px solid rgba(59,130,246,.2)">
+        <div style="font-size:10px;color:#60a5fa;font-weight:500">Predictive Alert</div>
+        <div style="font-size:11px;color:var(--muted2);margin-top:2px" id="crash-alert">If match goes to super over, estimated 5.8Cr concurrent. Pre-scaling 3 CDN clusters recommended. Crash risk jumps to 64% without intervention.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const regions = [
+  ['Mumbai', 98, '#f97316'],['Delhi NCR', 82, '#3b82f6'],['Bengaluru', 74, '#a855f7'],
+  ['Chennai', 61, '#22c55e'],['Kolkata', 55, '#eab308'],['Hyderabad', 48, '#60a5fa'],
+  ['Pune', 34, '#f472b6'],['Ahmedabad', 28, '#34d399']
+];
+const regDiv = document.getElementById('region-bars');
+regions.forEach(([name,pct,col]) => {
+  regDiv.innerHTML += `<div class="bar-row"><div class="bar-label">${name}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div><div class="bar-val">${pct}%</div></div>`;
+});
+
+const overHeat = document.getElementById('over-heatmap');
+const overData = [62,58,72,65,88,95,55,50,48,52,60,45,43,40,58,82,90,96,100,94];
+const overLabels = ['P','P','P','P','P','P','','','','','','','','','','D','D','D','D','D'];
+const overColors = v => v>=90?'#ef4444':v>=75?'#f97316':v>=55?'#3b82f6':'#1d4ed8';
+overData.forEach((v,i) => {
+  overHeat.innerHTML += `<div class="over-cell" style="background:${overColors(v)}" title="Over ${i+1}: ${v}% peak load">${overLabels[i]||i+1}</div>`;
+});
+
+window.addEventListener('load', () => {
+  const adRev = [45,42,48,50,78,72,32,28,25,30,28,22,24,20,35,65,70,88,95,80];
+  const cols = adRev.map((_,i) => i<6?'#f97316':i>=15?'#ef4444':'#3b82f6');
+  new Chart(document.getElementById('adRevChart'), {
+    type:'bar',
+    data:{
+      labels:Array.from({length:20},(_,i)=>`Ov ${i+1}`),
+      datasets:[{data:adRev,backgroundColor:cols,borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`₹${ctx.raw}L`}}},scales:{x:{ticks:{color:'#64748b',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#64748b',font:{size:9},callback:v=>'₹'+v+'L'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('subChart'), {
+    type:'line',
+    data:{
+      labels:['Toss','Match start','Ov 3','Ov 6','Ov 10','Ov 15','Ov 18','Final'],
+      datasets:[{data:[2200,8400,5200,9800,4100,5800,12000,18200],borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.08)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#22c55e',borderWidth:2}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#64748b',font:{size:9},callback:v=>v>999?(v/1000).toFixed(1)+'K':v},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  const dropData = [1.2,1.8,2.1,1.9,4.8,2.2,3.1,5.4,4.2,3.8,7.1,12.4,8.2,6.1,4.8,3.2,2.8,2.1,1.8,3.4];
+  const dpColors = dropData.map(v=>v>=8?'#ef4444':v>=5?'#f97316':'#3b82f6');
+  new Chart(document.getElementById('dropChart'), {
+    type:'bar',
+    data:{
+      labels:Array.from({length:20},(_,i)=>`${i+1}`),
+      datasets:[{data:dropData,backgroundColor:dpColors,borderWidth:0}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw}% drop-off`}}},scales:{x:{ticks:{color:'#64748b',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#64748b',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('matchTypeChart'), {
+    type:'bar',
+    data:{
+      labels:['Close finish','Super over','Rivalry match','Rain D/L','One-sided','Playoff'],
+      datasets:[
+        {label:'Peak viewers (Cr)',data:[5.4,5.8,5.1,3.2,2.8,7.2],backgroundColor:['#f97316','#ef4444','#a855f7','#3b82f6','#64748b','#eab308'],borderWidth:0}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#64748b',font:{size:9},callback:v=>v+'Cr'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+});
+
+const wicketData = [
+  {over:3,player:'Rohit Sharma',drop:'+8.2%',col:'#ef4444'},
+  {over:7,player:'Suryakumar Yadav',drop:'+5.1%',col:'#f97316'},
+  {over:11,player:'Tilak Varma',drop:'+3.8%',col:'#eab308'},
+  {over:14,player:'Hardik Pandya',drop:'+6.4%',col:'#ef4444'},
+];
+const wkDiv = document.getElementById('wicket-impacts');
+wicketData.forEach(w => {
+  wkDiv.innerHTML += `<div class="player-row"><div><div class="player-name">${w.player}</div><div class="player-team">Wicket at over ${w.over}</div></div><div style="font-family:var(--mono);font-size:12px;font-weight:600;color:${w.col}">${w.drop} drop</div></div>`;
+});
+
+const players = [
+  {name:'Virat Kohli',team:'RCB',impact:92},
+  {name:'MS Dhoni',team:'CSK',impact:88},
+  {name:'Rohit Sharma',team:'MI',impact:80},
+  {name:'Jasprit Bumrah',team:'MI',impact:65},
+  {name:'Hardik Pandya',team:'MI',impact:58},
+];
+const plDiv = document.getElementById('player-table');
+players.forEach(p => {
+  plDiv.innerHTML += `<div class="player-row"><div><div class="player-name">${p.name}</div><div class="player-team">${p.team}</div></div><div style="display:flex;align-items:center;gap:8px"><div class="impact-bar"><div class="impact-fill" style="width:${p.impact}%"></div></div><div class="impact-val">+${p.impact}%</div></div></div>`;
+});
+
+const matches = [
+  {teams:'MI vs CSK',date:'Apr 5',viewers:'5.8Cr',engagement:'viral',ecol:'#ef4444',vcol:'#f97316'},
+  {teams:'RCB vs MI',date:'Mar 28',viewers:'5.4Cr',engagement:'high',ecol:'#f97316',vcol:'#eab308'},
+  {teams:'CSK vs RCB',date:'Apr 12',viewers:'5.1Cr',engagement:'high',ecol:'#f97316',vcol:'#eab308'},
+  {teams:'KKR vs MI',date:'Mar 22',viewers:'4.6Cr',engagement:'medium',ecol:'#3b82f6',vcol:'#3b82f6'},
+  {teams:'DC vs RR',date:'Mar 18',viewers:'3.2Cr',engagement:'normal',ecol:'#64748b',vcol:'#64748b'},
+];
+const mtDiv = document.getElementById('match-table');
+matches.forEach(m => {
+  mtDiv.innerHTML += `<div class="match-row"><div><div class="match-teams">${m.teams}</div><div class="match-date">${m.date}</div></div><div style="display:flex;align-items:center;gap:6px"><div class="traffic-badge" style="background:rgba(249,115,22,.1);color:${m.vcol}">${m.viewers}</div><div class="engagement-pill" style="background:rgba(255,255,255,.06);color:${m.ecol}">${m.engagement}</div></div></div>`;
+});
+
+const scenarios = {
+  superover:{result:'Super over triggered! Predicted +22% viewer spike → 5.8Cr concurrent. CDN load jumps to 91%. Crash risk: HIGH (64%). Pre-scale CDN-West and CDN-South clusters immediately. Ad slot value: 12x baseline.',crash:64,cdn:91,color:'#ef4444'},
+  rain:{result:'Rain delay activated. Immediate drop of 18% viewers within 3 mins. D/L recalculation broadcast triggers re-engagement — partial recovery expected. Subscription cancellation risk +2.1%. Alert teams for DRS controversy spike.',crash:8,cdn:52,color:'#3b82f6'},
+  virat:{result:'Virat Kohli at crease: +28% viewer surge in next 2 overs. Premium ad slots auto-repriced to 2.1x. Estimated additional ₹18L revenue. Watch for drop-off spike on dismissal — historically largest single-event loss.',crash:32,cdn:81,color:'#a855f7'},
+  dhoni:{result:'Dhoni walks in (death overs). Largest traffic event in IPL streaming history pattern. Expect +35% spike immediately. Server clusters MUM-1 and BLR-2 flagged for pre-scaling. Ad CPM auto-elevated to ₹520.',crash:48,cdn:88,color:'#f97316'},
+  close:{result:'Last ball tied match! Maximum traffic state. 5.95Cr concurrent projected. This is a BLACK SWAN event. All CDN reserves activated. Crash probability without intervention: 78%. Emergency protocol: drop stream quality to 720p for bottom 12% viewers.',crash:78,cdn:97,color:'#ef4444'},
+  reset:{result:'Baseline scenario restored. Match at over 19, 4.82Cr viewers. CDN at 73% capacity. Normal operational parameters.',crash:18,cdn:73,color:'#22c55e'}
+};
+
+function triggerScenario(key) {
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('triggered'));
+  document.getElementById('btn-'+key).classList.add('triggered');
+  const s = scenarios[key];
+  document.getElementById('scenario-result').innerHTML = `<span style="color:${s.color};font-weight:500">${key==='reset'?'Baseline':'Scenario Active'}</span><br>${s.result}`;
+  updateCrashMeter(s.cdn, s.crash);
+}
+
+function updateCrashMeter(cdn, crash) {
+  const crashColor = crash>=60?'#ef4444':crash>=30?'#f97316':'#eab308';
+  const cdnColor = cdn>=85?'#ef4444':cdn>=70?'#eab308':'#22c55e';
+  document.getElementById('cdn-meter').style.width = cdn+'%';
+  document.getElementById('cdn-meter').style.background = cdnColor;
+  document.getElementById('cdn-meter').querySelector('.crash-pct').textContent = cdn+'%';
+  document.getElementById('cdn-pct-label').textContent = cdn+'%';
+  document.getElementById('crash-meter').style.width = crash+'%';
+  document.getElementById('crash-meter').style.background = crashColor;
+  document.getElementById('crash-meter').querySelector('.crash-pct').textContent = crash+'%';
+  document.getElementById('crash-prob-label').textContent = crash+'%';
+  renderServerGrid(cdn);
+}
+
+function renderServerGrid(load) {
+  const serverDiv = document.getElementById('server-grid');
+  const serverNames = ['MUM-1','MUM-2','DEL-1','DEL-2','BLR-1','BLR-2','CHN-1','HYD-1','KOL-1','CDN-R'];
+  const loads = serverNames.map((_,i) => Math.min(100, Math.round(load * (0.7 + Math.random()*0.6))));
+  serverDiv.innerHTML = serverNames.map((n,i) => {
+    const l = loads[i];
+    const bg = l>=90?'#7f1d1d':l>=75?'#78350f':l>=50?'#1e3a5f':'#14532d';
+    const tc = l>=90?'#fca5a5':l>=75?'#fcd34d':l>=50?'#93c5fd':'#86efac';
+    return `<div class="server-node" style="background:${bg};color:${tc}">${n}<br>${l}%</div>`;
+  }).join('');
+}
+
+renderServerGrid(73);
+
+function updateSim() {
+  const v = parseInt(document.getElementById('sl-viewers').value);
+  const over = parseInt(document.getElementById('sl-over').value);
+  const tension = parseInt(document.getElementById('sl-tension').value);
+  document.getElementById('sl-viewers-out').textContent = (v/100).toFixed(2)+'Cr';
+  document.getElementById('sl-over-out').textContent = over;
+  document.getElementById('sl-tension-out').textContent = tension+'/10';
+  const isDeathOver = over >= 16;
+  const isPowerplay = over <= 6;
+  const peakMult = 1 + (tension/10)*0.25 + (isDeathOver?0.12:0) + (isPowerplay?0.08:0);
+  const peak = (v/100 * peakMult).toFixed(2);
+  const rev = Math.round((v/100) * (isDeathOver?14:isPowerplay?11:7) * tension/8);
+  const cdn = Math.min(99, Math.round(v * 0.17));
+  const risk = cdn>=90?'Critical':cdn>=75?'High':cdn>=60?'Medium':'Low';
+  const riskCol = cdn>=90?'#ef4444':cdn>=75?'#f97316':cdn>=60?'#eab308':'#22c55e';
+  document.getElementById('pred-peak').textContent = peak+'Cr';
+  document.getElementById('pred-rev').textContent = '₹'+rev+'L';
+  document.getElementById('pred-cdn').textContent = cdn+'%';
+  document.getElementById('pred-cdn').style.color = riskCol;
+  document.getElementById('pred-risk').textContent = risk;
+  document.getElementById('pred-risk').style.color = riskCol;
+}
+
+const tickers = [
+  'Powerplay over 19 — viewer spike +12% in last 60s · Mumbai leads 187/4 · Bumrah to bowl death overs',
+  'Ad slot alert: Death over premium now active · CPM auto-elevated to ₹520 · Revenue/over: ₹72L',
+  'CDN-MUM-1 at 84% capacity · Pre-scaling BLR-2 cluster · No buffering incidents reported',
+  'User behavior: 6.2% drop-off after Rohit wicket · Recovery in 2.4 overs (avg) · Re-engage push sent',
+  'Subscription spike: +1,840 new subs in last 10 min · Triggered by RCB chase update',
+];
+let tickerIdx = 0;
+setInterval(() => {
+  tickerIdx = (tickerIdx+1) % tickers.length;
+  document.getElementById('ticker-text').textContent = tickers[tickerIdx];
+}, 4000);
+
+setInterval(() => {
+  const base = 4.82, swing = (Math.random()-.3)*.08;
+  const val = Math.max(4.5, Math.min(5.2, base+swing));
+  document.getElementById('cv-val').textContent = val.toFixed(2)+'Cr';
+  const delta = swing>=0?`▲ +${(swing*100).toFixed(1)}% in 60s`:`▼ ${(Math.abs(swing)*100).toFixed(1)}% in 60s`;
+  const el = document.getElementById('cv-delta');
+  el.textContent = delta;
+  el.className = 'kdelta '+(swing>=0?'up':'down');
+  const cdn = Math.round(70 + Math.random()*8);
+  document.getElementById('cdn-val').textContent = cdn+'%';
+  const buf = (2.1 + Math.random()*.6).toFixed(1);
+  document.getElementById('buf-val').textContent = buf+'%';
+}, 2500);
+
+setInterval(() => {
+  const now = new Date();
+  const ist = new Date(now.toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+  document.getElementById('clock').textContent = ist.toTimeString().slice(0,8)+' IST';
+}, 1000);
+</script>
